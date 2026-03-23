@@ -1,8 +1,13 @@
-# SmartApply - Job Application Automation Pipeline
+# JobMeld - Job Application Automation Pipeline
 
 A distributed pipeline using Kafka, Redis, and PostgreSQL to scrape, deduplicate, and process job listings from multiple sources. Deployed on Kubernetes with auto-scaling, Prometheus metrics, and Grafana dashboards for observability.
 
-**Reduces manual application time by ~60%** while demonstrating distributed systems and cloud-native patterns.
+## Results & Metrics
+- ~60% reduction in manual application time
+- Redis deduplication prevents duplicate applications
+- 100+ job listings stored with full tracking
+- HPA auto-scales workers from 2–10 replicas under load
+- Grafana dashboards track queue depth & application success rate
 
 ## Tech Stack
 
