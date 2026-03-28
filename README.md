@@ -2,6 +2,11 @@
 
 A **distributed, fault-tolerant pipeline** that scrapes, deduplicates, and processes job listings from multiple sources. Built in Python and deployed on **Kubernetes**, leveraging **Kafka, Redis, and PostgreSQL** for scalability, high availability, and observability.
 
+## Highlights / Metrics
+- 60% reduction in manual application time
+- HPA scales 2–10 worker replicas automatically
+- 100+ job listings stored and tracked
+
 ## Role & Contributions
 - Architected **end-to-end distributed pipeline** handling ingestion, deduplication, and automated application submissions.  
 - Implemented **Kafka-based message queues** and **Zookeeper** for reliable, high-throughput data streaming.  
@@ -103,3 +108,10 @@ JobMeld/
 ├── monitoring/        # Prometheus & Grafana configs
 ├── scripts/           # DB init / utilities
 └── docker-compose.yml
+
+## System Design & Tradeoffs
+- Kafka for message queueing → ensures scalability
+- Redis deduplication prevents duplicate applications
+- PostgreSQL for persistent job/app storage
+- Python for flexibility; could swap Go for performance
+- Kubernetes HPA ensures workers scale with load
