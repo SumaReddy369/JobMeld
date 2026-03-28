@@ -1,13 +1,23 @@
-# JobMeld - Job Application Automation Pipeline
+# JobMeld - Distributed Job Application Automation Pipeline
 
-A distributed pipeline using Kafka, Redis, and PostgreSQL to scrape, deduplicate, and process job listings from multiple sources. Deployed on Kubernetes with auto-scaling, Prometheus metrics, and Grafana dashboards for observability.
+A **distributed, fault-tolerant pipeline** that scrapes, deduplicates, and processes job listings from multiple sources. Built in Python and deployed on **Kubernetes**, leveraging **Kafka, Redis, and PostgreSQL** for scalability, high availability, and observability.
+
+## Role & Contributions
+- Architected **end-to-end distributed pipeline** handling ingestion, deduplication, and automated application submissions.  
+- Implemented **Kafka-based message queues** and **Zookeeper** for reliable, high-throughput data streaming.  
+- Ensured **exactly-once processing** using Redis deduplication and idempotent writes to PostgreSQL.  
+- Configured **Horizontal Pod Autoscaling (HPA)** for workers, scaling from 2–10 replicas under load.  
+- Added **Prometheus metrics & Grafana dashboards** for queue depth, throughput, and success rates.  
+- Automated **infrastructure deployment** with Kubernetes manifests, Helm, and Terraform.
+
 
 ## Results & Metrics
-- ~60% reduction in manual application time
-- Redis deduplication prevents duplicate applications
-- 100+ job listings stored with full tracking
-- HPA auto-scales workers from 2–10 replicas under load
-- Grafana dashboards track queue depth & application success rate
+- **~60% reduction** in manual application effort  
+- **100+ job listings** stored with full tracking and auditing  
+- **Reliable deduplication** prevents duplicate applications  
+- **HPA auto-scales workers** under load  
+- **Observability dashboards** monitor system health in real-time  
+
 
 ## Tech Stack
 
@@ -23,9 +33,10 @@ A distributed pipeline using Kafka, Redis, and PostgreSQL to scrape, deduplicate
 | **Infrastructure as Code** | Terraform |
 | **Monitoring** | Prometheus, Grafana, Kafka Exporter |
 
+
 ## Architecture
 
-```
+
 ┌─────────────┐     ┌─────────────┐     ┌─────────────┐
 │   Scrapers  │────▶│    Kafka    │────▶│   Workers   │
 │ (Indeed,    │     │   Topics    │     │ (dedup,     │
@@ -40,66 +51,49 @@ A distributed pipeline using Kafka, Redis, and PostgreSQL to scrape, deduplicate
                                     │   PostgreSQL    │
                                     │ (jobs, apps)    │
                                     └─────────────────┘
-```
 
 ## Quick Start
 
 ### Prerequisites
-
-- Docker & Docker Compose
-- Python 3.11+
-- (Optional) kubectl, Terraform for K8s deployment
+- Docker & Docker Compose  
+- Python 3.11+  
+- (Optional) kubectl & Terraform for K8s deployment  
 
 ### Local Development (Docker - Recommended)
 
-```bash
-# Start full stack (Kafka, Redis, PostgreSQL, Prometheus, Grafana, scrapers, workers)
 docker compose up -d
-
-# View logs
 docker compose logs -f scrapers workers
 
 # Grafana: http://localhost:3000 (admin/admin)
 # Prometheus: http://localhost:9090
-```
 
 ### Local Development (Python)
 
-```bash
 # Start infrastructure only
 docker compose up -d zookeeper kafka redis postgres prometheus grafana
 
-# Run scrapers (produces to Kafka)
+# Run scrapers
 cd scrapers && pip install -r requirements.txt && python main.py
 
-# Run workers (consumes from Kafka, deduplicates, stores)
+# Run workers
 cd workers && pip install -r requirements.txt && python main.py
-```
 
 ### Kubernetes Deployment
 
-```bash
-# Build images (from project root)
-docker build -t smartapply-scrapers:latest -f scrapers/Dockerfile .
-docker build -t smartapply-workers:latest -f workers/Dockerfile .
+# Build images
+docker build -t jobmeld-scrapers:latest -f scrapers/Dockerfile .
+docker build -t jobmeld-workers:latest -f workers/Dockerfile .
 
-# Load into cluster (minikube/kind)
-minikube image load smartapply-scrapers:latest
-minikube image load smartapply-workers:latest
+# Load into minikube/kind
+minikube image load jobmeld-scrapers:latest
+minikube image load jobmeld-workers:latest
 
-# Deploy infrastructure (Kafka, Redis, Postgres - use Helm or deploy separately)
-# Then deploy SmartApply services:
+# Deploy infrastructure
 kubectl apply -k k8s/
-
-# Or use Terraform for namespace
-cd terraform && terraform init && terraform apply
-kubectl apply -f k8s/
-```
 
 ## Project Structure
 
-```
-SmartApply/
+JobMeld/
 ├── scrapers/          # Job board scrapers (Python)
 ├── workers/           # Processing workers (Python)
 ├── api/               # Tracking API (optional)
@@ -107,6 +101,5 @@ SmartApply/
 ├── k8s/               # Kubernetes manifests + HPA
 ├── terraform/         # Infrastructure as Code
 ├── monitoring/        # Prometheus & Grafana configs
-├── scripts/           # DB init
+├── scripts/           # DB init / utilities
 └── docker-compose.yml
-```
